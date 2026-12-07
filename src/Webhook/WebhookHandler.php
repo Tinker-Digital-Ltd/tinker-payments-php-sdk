@@ -82,6 +82,7 @@ final class WebhookHandler
             return false;
         }
 
+        $encoded = preg_replace('/"\\\\u0001gofloat:([^"]+)"/', '$1', $encoded) ?? $encoded;
         $encoded = str_replace(['<', '>', '&'], ['\\u003c', '\\u003e', '\\u0026'], $encoded);
 
         $computed = 'sha256='.hash_hmac('sha256', $encoded, $webhookSecret);
@@ -103,6 +104,10 @@ final class WebhookHandler
         }
         if (is_array($value)) {
             return array_map($this->sortObjects(...), $value);
+        }
+
+        if (is_float($value) && 0.0 !== $value && (abs($value) < 1e-6 || abs($value) >= 1e21)) {
+            return preg_replace(['/\\.0(?=E)/', '/E([+-])0*(\\d+)$/'], ['', 'e$1$2'], "\u{1}gofloat:".$value);
         }
 
         return $value;

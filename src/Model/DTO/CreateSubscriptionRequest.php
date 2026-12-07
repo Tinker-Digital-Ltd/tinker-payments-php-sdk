@@ -13,6 +13,7 @@ final class CreateSubscriptionRequest
         public readonly string|null $paymentMethodId = null,
         public readonly string|null $billingPeriod = null,
         public readonly string|null $country = null,
+        public readonly string|null $returnUrl = null,
     ) {
     }
 
@@ -37,6 +38,10 @@ final class CreateSubscriptionRequest
 
         if (null !== $this->country) {
             $data['country'] = $this->country;
+        }
+
+        if (null !== $this->returnUrl) {
+            $data['return_url'] = $this->returnUrl;
         }
 
         return $data;

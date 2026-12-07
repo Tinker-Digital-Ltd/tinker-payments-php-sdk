@@ -130,7 +130,7 @@ class SubscriptionManager extends BaseManager
     {
         return $this->request(
             'POST',
-            Endpoints::SUBSCRIPTION_BASE_PATH.'/'.urlencode($subscriptionId).'/cancel',
+            Endpoints::SUBSCRIPTION_BASE_PATH.'/'.rawurlencode($subscriptionId).'/cancel',
         );
     }
 
@@ -143,7 +143,7 @@ class SubscriptionManager extends BaseManager
     {
         return $this->request(
             'POST',
-            Endpoints::SUBSCRIPTION_BASE_PATH.'/'.urlencode($subscriptionId).'/uncancel',
+            Endpoints::SUBSCRIPTION_BASE_PATH.'/'.rawurlencode($subscriptionId).'/uncancel',
         );
     }
 

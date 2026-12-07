@@ -25,10 +25,10 @@ class TransactionManager extends BaseManager
      * @throws ApiException
      * @throws ClientExceptionInterface
      */
-    public function initiate(InitiatePaymentRequest $request): Transaction
+    public function initiate(InitiatePaymentRequest $request, string|null $key = null): Transaction
     {
         $payload = $request->toArray();
-        $response = $this->request('POST', Endpoints::PAYMENT_INITIATE_PATH, $payload);
+        $response = $this->request('POST', Endpoints::PAYMENT_INITIATE_PATH, $payload, null === $key ? [] : $this->operationHeaders($key));
 
         return new Transaction($response);
     }

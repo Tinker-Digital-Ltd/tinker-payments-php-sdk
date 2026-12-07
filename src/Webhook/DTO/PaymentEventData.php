@@ -17,13 +17,18 @@ final class PaymentEventData
     public readonly string $createdAt;
     public readonly string|null $paidAt;
     public readonly string|null $country;
+    public readonly float|null $refundedAmount;
+    /** @var array<string, mixed>|null */
+    public readonly array|null $refund;
+    public readonly string|null $subscriptionId;
+    public readonly string|null $externalCustomerId;
 
     /**
      * @param array<string, mixed> $data
      */
     public function __construct(array $data)
     {
-        $this->id = (string) ($data['id'] ?? '');
+        $this->id = (string) ($data['id'] ?? $data['payment_id'] ?? '');
         $statusValue = $data['status'] ?? 'pending';
         $this->status = PaymentStatus::parse((string) $statusValue);
         $this->reference = (string) ($data['reference'] ?? '');
@@ -33,6 +38,10 @@ final class PaymentEventData
         $this->createdAt = (string) ($data['created_at'] ?? '');
         $this->paidAt = $data['paid_at'] ?? null;
         $this->country = $data['country'] ?? null;
+        $this->refundedAmount = isset($data['refunded_amount']) ? (float) $data['refunded_amount'] : null;
+        $this->refund = is_array($data['refund'] ?? null) ? $data['refund'] : null;
+        $this->subscriptionId = isset($data['subscription_id']) ? (string) $data['subscription_id'] : null;
+        $this->externalCustomerId = isset($data['external_customer_id']) ? (string) $data['external_customer_id'] : null;
     }
 
     /**
@@ -49,6 +58,12 @@ final class PaymentEventData
             'channel' => $this->channel,
             'created_at' => $this->createdAt,
             'paid_at' => $this->paidAt,
-        ] + (null === $this->country ? [] : ['country' => $this->country]);
+        ] + array_filter([
+            'country' => $this->country,
+            'refunded_amount' => $this->refundedAmount,
+            'refund' => $this->refund,
+            'subscription_id' => $this->subscriptionId,
+            'external_customer_id' => $this->externalCustomerId,
+        ], static fn (mixed $value): bool => null !== $value);
     }
 }
