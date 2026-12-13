@@ -10,6 +10,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Tinker\Config\Configuration;
 use Tinker\Exception\ApiException;
 use Tinker\Exception\ExceptionCode;
+use Tinker\Exception\InvalidPayloadException;
 use Tinker\Exception\NetworkException;
 use Tinker\Http\StreamFactory;
 use Tinker\Model\ApiMeta;
@@ -64,11 +65,20 @@ class AuthenticationManager
 
         try {
             $response = $this->httpClient->sendRequest($request);
-            $result = json_decode((string) $response->getBody(), true);
+            $body = (string) $response->getBody();
+            $result = json_decode($body, true);
+            $invalidJson = '' !== trim($body) && JSON_ERROR_NONE !== json_last_error();
             $authData = $this->extractAuthData($result);
+            $status = $response->getStatusCode();
 
-            if ($response->getStatusCode() >= 400) {
-                throw new ApiException($this->extractErrorMessage($result), ExceptionCode::AUTHENTICATION_ERROR);
+            if ($status >= 400 || false === ($result['success'] ?? null)) {
+                $code = $result['error']['code'] ?? null;
+
+                throw new ApiException($this->extractErrorMessage($result), ExceptionCode::AUTHENTICATION_ERROR, httpStatus: $status, errorCode: is_string($code) ? $code : null);
+            }
+
+            if ($invalidJson) {
+                throw new InvalidPayloadException('Invalid JSON response from the token endpoint');
             }
 
             if (!isset($authData['token'])) {
@@ -80,7 +90,7 @@ class AuthenticationManager
             $this->expiresAt = time() + $expiresIn;
 
             return $this->token;
-        } catch (ApiException|NetworkException $e) {
+        } catch (ApiException|NetworkException|InvalidPayloadException $e) {
             throw $e;
         } catch (\Exception $e) {
             throw new NetworkException('Failed to authenticate: '.$e->getMessage(), ExceptionCode::AUTHENTICATION_ERROR, $e);
@@ -94,10 +104,6 @@ class AuthenticationManager
     {
         if (is_array($result) && array_key_exists('success', $result)) {
             $this->lastMeta = new ApiMeta(is_array($result['meta'] ?? null) ? $result['meta'] : []);
-
-            if (false === $result['success']) {
-                throw new ApiException($this->extractErrorMessage($result), ExceptionCode::AUTHENTICATION_ERROR);
-            }
 
             $data = $result['data'] ?? [];
 

@@ -128,9 +128,9 @@ final class CustomerManagerTest extends TestCase
     {
         $request = new InitiatePaymentRequest(1.0, 'USD', 'stripe', 'm', 'https://e.com', productId: 'p', externalCustomerId: 'c', presentedOfferingId: 'o');
 
-        $this->assertSame('p', $request->toArray()['productId']);
-        $this->assertSame('c', $request->toArray()['externalCustomerId']);
-        $this->assertSame('o', $request->toArray()['presentedOfferingId']);
+        $this->assertSame('p', $request->toArray()['product_id']);
+        $this->assertSame('c', $request->toArray()['external_customer_id']);
+        $this->assertSame('o', $request->toArray()['presented_offering_id']);
         $this->assertArrayNotHasKey('productId', (new InitiatePaymentRequest(1.0, 'USD', 'stripe', 'm', 'https://e.com'))->toArray());
     }
 

@@ -68,10 +68,15 @@ abstract class BaseManager
 
         try {
             $response = $this->httpClient->sendRequest($request);
-            $result = json_decode((string) $response->getBody(), true);
+            $body = (string) $response->getBody();
+            $result = json_decode($body, true);
 
             if ($response->getStatusCode() >= 400) {
                 throw $this->apiError($response, $result);
+            }
+
+            if ('' !== trim($body) && JSON_ERROR_NONE !== json_last_error()) {
+                throw new InvalidPayloadException('Invalid JSON response: '.json_last_error_msg());
             }
 
             if (is_array($result) && array_key_exists('success', $result)) {
@@ -87,7 +92,7 @@ abstract class BaseManager
             }
 
             return is_array($result) ? $result : [];
-        } catch (ApiException $e) {
+        } catch (ApiException|InvalidPayloadException $e) {
             throw $e;
         } catch (\Exception $e) {
             throw new NetworkException('Failed to communicate with Tinker API: '.$e->getMessage(), ExceptionCode::NETWORK_ERROR, $e);

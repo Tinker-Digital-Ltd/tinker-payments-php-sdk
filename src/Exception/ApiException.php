@@ -6,6 +6,9 @@ namespace Tinker\Exception;
 
 class ApiException extends \Exception
 {
+    /** @var array<string, mixed> */
+    public readonly array $errorDetails;
+
     /** @param array<string, mixed> $details */
     public function __construct(
         string $message,
@@ -21,5 +24,6 @@ class ApiException extends \Exception
         public readonly array $details = [],
     ) {
         parent::__construct($message, $code, $previous);
+        $this->errorDetails = $details;
     }
 }

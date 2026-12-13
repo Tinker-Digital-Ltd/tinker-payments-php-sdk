@@ -7,6 +7,8 @@ namespace Tinker\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
+use Tinker\Exception\ApiException;
+use Tinker\Exception\ExceptionCode;
 use Tinker\Exception\InvalidPayloadException;
 use Tinker\Http\Response;
 use Tinker\Model\DTO\CreateSubscriptionRequest;
@@ -40,6 +42,57 @@ final class ParityTest extends TestCase
         });
 
         return new TinkerPayments('pk', 'sk', $http, null, 'https://api.test/v1');
+    }
+
+    private function replying(int $status, string $body, int $authStatus = 200, string $authBody = '{"token":"t","expires_in":3600}'): TinkerPayments
+    {
+        $http = $this->createMock(ClientInterface::class);
+        $http->method('sendRequest')->willReturnCallback(static function (RequestInterface $request) use ($status, $body, $authStatus, $authBody) {
+            $auth = str_ends_with($request->getUri()->getPath(), '/auth/token');
+
+            return new \GuzzleHttp\Psr7\Response($auth ? $authStatus : $status, [], $auth ? $authBody : $body);
+        });
+
+        return new TinkerPayments('pk', 'sk', $http, null, 'https://api.test/v1');
+    }
+
+    public function testInitiateStillProcessingExposesOperation(): void
+    {
+        $request = new InitiatePaymentRequest(1, 'KES', 'mpesa', 'm', 'https://e.com');
+        $pending = $this->replying(202, '{"success":true,"data":{"operation_id":"op1","execution_status":"executing","retry_allowed":false}}')->transactions()->initiate($request, 'k');
+        self::assertSame('op1', $pending->operationId);
+        self::assertSame('executing', $pending->executionStatus);
+        self::assertNull($pending->getInitiationData());
+        $done = $this->replying(200, '{"success":true,"data":{"paymentReference":"p","status":"pending","authorizationUrl":null}}')->transactions()->initiate($request);
+        self::assertNull($done->operationId);
+        self::assertNull($done->executionStatus);
+    }
+
+    public function testNonJsonSuccessResponseIsAnInvalidPayload(): void
+    {
+        self::assertSame([], $this->replying(204, '')->products()->list());
+        $this->expectException(InvalidPayloadException::class);
+        $this->replying(200, '<html>')->products()->list();
+    }
+
+    public function testNonJsonTokenResponseIsAnInvalidPayload(): void
+    {
+        $this->expectException(InvalidPayloadException::class);
+        $this->replying(200, '{}', 200, '<html>')->products()->list();
+    }
+
+    public function testTokenFailuresCarryStatusAndErrorCode(): void
+    {
+        foreach ([[401, '{"success":false,"error":{"code":"UNAUTHORIZED","message":"bad"}}', 'UNAUTHORIZED'], [502, '<html>', null]] as [$status, $body, $code]) {
+            try {
+                $this->replying(200, '{}', $status, $body)->products()->list();
+                self::fail('Expected the token request to fail');
+            } catch (ApiException $e) {
+                self::assertSame($status, $e->httpStatus);
+                self::assertSame($code, $e->errorCode);
+                self::assertSame(ExceptionCode::AUTHENTICATION_ERROR, $e->getCode());
+            }
+        }
     }
 
     public function testAuthTokenIsSentAsForm(): void

@@ -146,6 +146,7 @@ final class LifecycleTest extends TestCase
         } catch (ApiException $e) {
             self::assertSame(422, $e->httpStatus);
             self::assertSame($details, $e->details);
+            self::assertSame($details, $e->errorDetails);
         }
         self::assertCount(1, $history);
     }

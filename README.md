@@ -344,7 +344,7 @@ After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with
 
 ## Errors and response metadata
 
-API errors retain `httpStatus`, `errorCode`, `providerCode`, `requestId`, `retryAfter`, `outcome` and nested API `details`. Request IDs prefer the response body over `X-Request-ID`; `Retry-After` remains its original string. Non-JSON HTTP failures retain status/headers and an uncertain outcome. Only an explicit `not_applied` outcome confirms no mutation. Managers unwrap response `data`. Read metadata with `getLastMeta()` on the manager or `$tinker->getLastAuthMeta()` for authentication.
+API errors retain `httpStatus`, `errorCode`, `providerCode`, `requestId`, `retryAfter`, `outcome` and `errorDetails` (the API's `error.details`, same as `details`). Request IDs prefer the response body over `X-Request-ID`; `Retry-After` remains its original string. Non-JSON HTTP failures retain status/headers and an uncertain outcome. Only an explicit `not_applied` outcome confirms no mutation. Token failures carry `httpStatus` and `errorCode`. A non-JSON success response throws `InvalidPayloadException`. Managers unwrap response `data`. Read metadata with `getLastMeta()` on the manager or `$tinker->getLastAuthMeta()` for authentication.
 
 ```php
 try {

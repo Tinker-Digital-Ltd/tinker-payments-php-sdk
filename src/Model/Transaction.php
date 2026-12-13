@@ -15,12 +15,17 @@ class Transaction
     private readonly QueryData|null $queryData;
     private readonly CallbackData|null $callbackData;
     public readonly PaymentStatus|string $status;
+    public readonly string|null $operationId;
+    public readonly string|null $executionStatus;
 
     /**
      * @param array<string, mixed> $data
      */
     public function __construct(array $data)
     {
+        $this->operationId = $data['operation_id'] ?? null;
+        $this->executionStatus = $data['execution_status'] ?? null;
+
         // Detect which type of data we have
         if ((isset($data['paymentReference']) || isset($data['payment_reference'])) && !isset($data['id'])) {
             // Initiation response

@@ -10,17 +10,17 @@ final class FeatureNotSupportedException extends ApiException
 
     public function getGateway(): string|null
     {
-        return is_string($this->details['gateway'] ?? null) ? $this->details['gateway'] : null;
+        return is_string($this->errorDetails['gateway'] ?? null) ? $this->errorDetails['gateway'] : null;
     }
 
     public function getFeature(): string|null
     {
-        return is_string($this->details['feature'] ?? null) ? $this->details['feature'] : null;
+        return is_string($this->errorDetails['feature'] ?? null) ? $this->errorDetails['feature'] : null;
     }
 
     /** @return list<string> */
     public function getAlternatives(): array
     {
-        return is_array($this->details['alternatives'] ?? null) ? array_values($this->details['alternatives']) : [];
+        return is_array($this->errorDetails['alternatives'] ?? null) ? array_values($this->errorDetails['alternatives']) : [];
     }
 }

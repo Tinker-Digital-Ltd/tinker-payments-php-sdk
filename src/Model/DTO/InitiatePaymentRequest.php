@@ -77,7 +77,7 @@ final class InitiatePaymentRequest
             $payload['paymentMethod'] = $this->paymentMethod;
         }
 
-        foreach (['productId' => $this->productId, 'externalCustomerId' => $this->externalCustomerId, 'presentedOfferingId' => $this->presentedOfferingId] as $name => $value) {
+        foreach (['product_id' => $this->productId, 'external_customer_id' => $this->externalCustomerId, 'presented_offering_id' => $this->presentedOfferingId] as $name => $value) {
             if (null !== $value) {
                 $payload[$name] = $value;
             }

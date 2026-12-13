@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.6.0
+## Unreleased
 
-### Added
+Requires the next backend release.
 
-- `DisputeEventData::$amountExponent`.
-- `InitiatePaymentRequest` accepts a `null` gateway and omits it.
-
-### Changed
-
-- Query responses without `channel` no longer throw; `QueryData::$channel` and `CallbackData::$channel` are nullable.
+- Dispute `amountExponent`.
+- Initiate `gateway` may be `null`; `operationId` and `executionStatus` while an initiation is processing.
+- `ApiException::$errorDetails`; token failures carry `httpStatus` and `errorCode`.
+- Initiate sends `product_id`, `external_customer_id`, `presented_offering_id`.
+- A non-JSON success response throws `InvalidPayloadException`.
+- Query responses without `channel` no longer throw.
 - The bundled cURL client times out after 30 seconds.
