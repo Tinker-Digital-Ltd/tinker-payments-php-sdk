@@ -13,6 +13,7 @@ use Tinker\Model\DTO\CreateSubscriptionRequest;
 use Tinker\Model\DTO\InitiatePaymentRequest;
 use Tinker\Model\DTO\ManagedCheckout;
 use Tinker\Model\DTO\SubscriptionCustomer;
+use Tinker\Model\Transaction;
 use Tinker\TinkerPayments;
 use Tinker\Webhook\WebhookHandler;
 
@@ -60,6 +61,20 @@ final class ParityTest extends TestCase
         $sdk->transactions()->initiate($request, ' ');
     }
 
+    public function testInitiateOmitsAnUnsetGateway(): void
+    {
+        $this->sdk()->transactions()->initiate(new InitiatePaymentRequest(amount: 1.234, currency: 'KWD', gateway: null, merchantReference: 'm', returnUrl: 'https://e.com'));
+        self::assertArrayNotHasKey('gateway', $this->calls[1][2]);
+        self::assertSame(1.234, $this->calls[1][2]['amount']);
+    }
+
+    public function testQueryResponseWithoutChannel(): void
+    {
+        $transaction = new Transaction(['id' => 'i', 'reference' => 'r', 'status' => 'pending', 'amount' => 1, 'currency' => 'KES', 'created_at' => 't']);
+        self::assertNull($transaction->getQueryData()?->channel);
+        self::assertNull($transaction->getCallbackData()?->channel);
+    }
+
     public function testSubscriptionCreateSendsReturnUrlAndEscapesIds(): void
     {
         $sdk = $this->sdk();
@@ -84,12 +99,13 @@ final class ParityTest extends TestCase
     public function testParsesDisputeWebhooks(): void
     {
         $handler = new WebhookHandler();
-        $opened = $handler->handle('{"id":"e","type":"dispute.opened","source":"dispute","timestamp":"t","data":{"dispute_case_id":"d1","occurred_at":"2026-12-07T10:00:00Z","normalized_case_status":"open","deadline_at":null,"amount_minor":5000,"currency":"KES"}}');
+        $opened = $handler->handle('{"id":"e","type":"dispute.opened","source":"dispute","timestamp":"t","data":{"dispute_case_id":"d1","occurred_at":"2026-12-07T10:00:00Z","normalized_case_status":"open","deadline_at":null,"amount_minor":5000,"amount_exponent":2,"currency":"KES"}}');
         self::assertTrue($opened->isDisputeEvent());
         $dispute = $opened->getDisputeData();
         self::assertSame('d1', $dispute?->disputeCaseId);
         self::assertSame('open', $dispute->normalizedCaseStatus);
         self::assertSame(5000, $dispute->amountMinor);
+        self::assertSame(2, $dispute->amountExponent);
         self::assertSame('KES', $dispute->currency);
         self::assertNull($dispute->deadlineAt);
         $pending = $handler->handle('{"id":"e","type":"dispute.accept_pending","source":"dispute","timestamp":"t","data":{"dispute_case_id":"d1","submission_id":"s1","submission_type":"accept","submission_status":"pending","normalized_case_status":"open"}}');

@@ -19,7 +19,7 @@ Test key prefixes select `https://sandbox-api.tinkerpayments.com/v1/`; other key
 
 ## Payments
 
-Any registered provider id works as `gateway`; `Gateway` lists `MPESA`, `PAYSTACK`, `STRIPE` and `PESAPAL`. List what each provider supports with `$tinker->transactions()->capabilities('KES', 'KE')` (both filters optional). `country` (ISO alpha-2) is optional on `InitiatePaymentRequest` and `CreateSubscriptionRequest`, `customerName` on `InitiatePaymentRequest`; `country` comes back on payments and `payment.*` webhooks. A status the SDK does not know is kept as sent as a string; `completed` is reported as `success`.
+Any registered provider id works as `gateway` (pass `null` to let routing pick on initiate); `Gateway` lists `MPESA`, `PAYSTACK`, `STRIPE` and `PESAPAL`. List what each provider supports with `$tinker->transactions()->capabilities('KES', 'KE')` (both filters optional). `country` (ISO alpha-2) is optional on `InitiatePaymentRequest` and `CreateSubscriptionRequest`, `customerName` on `InitiatePaymentRequest`; `country` comes back on payments and `payment.*` webhooks. A status the SDK does not know is kept as sent as a string; `completed` is reported as `success`.
 
 ```php
 use Tinker\Enum\Gateway;
@@ -295,6 +295,7 @@ use Tinker\Model\DTO\CancellationRequest;
 
 $refund = $tinker->transactions()->refund($paymentId, new RefundRequest('requested_by_customer', 25), 'refund-order-42');
 $history = $tinker->transactions()->refunds($paymentId);
+$decimals = $history['refund_capability']['amount_decimals']; // decimals a refund amount may have
 $destinations = array_filter($tinker->payouts()->methods(),
     fn ($method) => $method['is_verified'] && $method['status'] === 'active');
 $destination = reset($destinations);
@@ -339,7 +340,7 @@ $transaction = $event->toTransaction(); // null for setup/lifecycle events
 
 Verify the signature before consuming fields or converting the event to a transaction; reuse the parsed event rather than reading the request body twice. Deduplicate by event ID. The SDK verifies HMAC-SHA256 over the envelope excluding `security`, using the server's field order, map ordering and escaping.
 
-After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with HTTP 200, 202 or 204; it needs no payment lookup or fulfillment. The signed lifecycle events `refund.updated.v1`, `withdrawal.updated.v1` and `checkout.cancellation.updated.v1` carry `data.resource` with `source: payment`. Their typed resources never convert into payment transactions. Poll request IDs if delivery is delayed. `dispute.*` events (`source: dispute`) parse to `DisputeEventData`. `initiate($request, $key)` takes an optional idempotency key.
+After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with HTTP 200, 202 or 204; it needs no payment lookup or fulfillment. The signed lifecycle events `refund.updated.v1`, `withdrawal.updated.v1` and `checkout.cancellation.updated.v1` carry `data.resource` with `source: payment`. Their typed resources never convert into payment transactions. Poll request IDs if delivery is delayed. `dispute.*` events (`source: dispute`) parse to `DisputeEventData`; the amount is `amountMinor / 10 ** amountExponent`. `initiate($request, $key)` takes an optional idempotency key.
 
 ## Errors and response metadata
 

@@ -43,6 +43,8 @@ final class CurlClient implements ClientInterface
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => 5,
             CURLOPT_HTTP_VERSION => $httpVersion,
+            CURLOPT_CONNECTTIMEOUT => 30,
+            CURLOPT_TIMEOUT => 30,
             CURLOPT_CUSTOMREQUEST => $method,
         ];
         curl_setopt_array($ch, $options);

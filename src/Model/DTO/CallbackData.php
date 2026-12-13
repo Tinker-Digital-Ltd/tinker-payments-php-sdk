@@ -15,7 +15,7 @@ final class CallbackData
     public readonly string $currency;
     public readonly string|null $paidAt;
     public readonly string $createdAt;
-    public readonly string $channel;
+    public readonly string|null $channel;
     public readonly string|null $country;
 
     /**
@@ -31,7 +31,7 @@ final class CallbackData
         $this->currency = $data['currency'];
         $this->paidAt = $data['paid_at'] ?? null;
         $this->createdAt = $data['created_at'];
-        $this->channel = $data['channel'];
+        $this->channel = $data['channel'] ?? null;
         $this->country = $data['country'] ?? null;
     }
 

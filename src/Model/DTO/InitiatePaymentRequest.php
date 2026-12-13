@@ -14,7 +14,7 @@ final class InitiatePaymentRequest
     public function __construct(
         public readonly float $amount,
         public readonly string $currency,
-        public readonly Gateway|string $gateway,
+        public readonly Gateway|string|null $gateway,
         public readonly string $merchantReference,
         public readonly string $returnUrl,
         public readonly string|null $customerPhone = null,
@@ -44,6 +44,10 @@ final class InitiatePaymentRequest
             'merchantReference' => $this->merchantReference,
             'returnUrl' => $this->returnUrl,
         ];
+
+        if (null === $gatewayValue) {
+            unset($payload['gateway']);
+        }
 
         if (null !== $this->customerPhone) {
             $payload['customerPhone'] = $this->customerPhone;
