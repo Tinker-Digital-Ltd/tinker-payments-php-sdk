@@ -18,10 +18,12 @@ final class ProductManager extends BaseManager
      * @throws ApiException
      * @throws ClientExceptionInterface
      */
-    public function list(): array
+    public function list(int|null $limit = null, string|null $type = null): array
     {
+        $query = http_build_query(['limit' => $limit, 'type' => $type]);
+
         /** @var array<int, array<string, mixed>> $result */
-        $result = $this->request('GET', Endpoints::PRODUCTS_PATH);
+        $result = $this->request('GET', Endpoints::PRODUCTS_PATH.('' === $query ? '' : '?'.$query));
 
         return $result;
     }

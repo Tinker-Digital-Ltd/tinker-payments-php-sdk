@@ -70,6 +70,8 @@ final class CustomerManagerTest extends TestCase
         $m = '/v1/merchant';
 
         yield 'grant' => [static fn (\Closure $t) => $t(CustomerManager::class)->grantPromotionalEntitlement('c1', 'pro', ['duration' => 'P1W']), 'POST', $c.'/entitlements/pro/promotional', '{"duration":"P1W"}'];
+        yield 'grant until revoked' => [static fn (\Closure $t) => $t(CustomerManager::class)->grantPromotionalEntitlement('c1', 'pro'), 'POST', $c.'/entitlements/pro/promotional', '{"lifetime":true}'];
+        yield 'grant keeps lifetime' => [static fn (\Closure $t) => $t(CustomerManager::class)->grantPromotionalEntitlement('c1', 'pro', ['lifetime' => false]), 'POST', $c.'/entitlements/pro/promotional', '{"lifetime":false}'];
         yield 'revoke' => [static fn (\Closure $t) => $t(CustomerManager::class)->revokePromotionalEntitlements('c1', 'pro'), 'POST', $c.'/entitlements/pro/revoke_promotionals', null];
         yield 'alias' => [static fn (\Closure $t) => $t(CustomerManager::class)->alias('c1', 'anon'), 'POST', $c.'/alias', '{"alias":"anon"}'];
         yield 'transfer' => [static fn (\Closure $t) => $t(CustomerManager::class)->transfer('c1', 'c2'), 'POST', $c.'/transfer', '{"to":"c2"}'];

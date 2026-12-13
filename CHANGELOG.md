@@ -11,3 +11,5 @@ Requires the next backend release.
 - A non-JSON success response throws `InvalidPayloadException`.
 - Query responses without `channel` no longer throw.
 - The bundled cURL client times out after 30 seconds.
+- Promotional grants without a duration or end time send `lifetime: true`; the API no longer accepts an empty body.
+- Subscription lists take `limit` and `status`; product lists take `limit` and `type`.

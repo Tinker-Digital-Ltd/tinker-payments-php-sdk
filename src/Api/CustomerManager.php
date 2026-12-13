@@ -63,6 +63,10 @@ final class CustomerManager extends BaseManager
      */
     public function grantPromotionalEntitlement(string $externalCustomerId, string $identifier, array $grant = []): array
     {
+        if (!isset($grant['duration']) && !isset($grant['end_time'])) {
+            $grant += ['lifetime' => true];
+        }
+
         return $this->request('POST', $this->entitlementPath($externalCustomerId, $identifier).'/promotional', $grant);
     }
 

@@ -68,6 +68,26 @@ final class ParityTest extends TestCase
         self::assertNull($done->executionStatus);
     }
 
+    public function testListsSendOptionalFilters(): void
+    {
+        $queries = [];
+        $http = $this->createMock(ClientInterface::class);
+        $http->method('sendRequest')->willReturnCallback(static function (RequestInterface $request) use (&$queries) {
+            if (str_ends_with($request->getUri()->getPath(), '/auth/token')) {
+                return new \GuzzleHttp\Psr7\Response(200, [], '{"token":"t","expires_in":3600}');
+            }
+            $queries[] = $request->getUri()->getQuery();
+
+            return new \GuzzleHttp\Psr7\Response(200, [], '{"success":true,"data":[]}');
+        });
+        $sdk = new TinkerPayments('pk', 'sk', $http, null, 'https://api.test/v1');
+        $sdk->subscriptions()->list();
+        $sdk->subscriptions()->list(limit: 5, status: 'past_due');
+        $sdk->products()->list();
+        $sdk->products()->list(500, 'one_time');
+        self::assertSame(['', 'limit=5&status=past_due', '', 'limit=500&type=one_time'], $queries);
+    }
+
     public function testNonJsonSuccessResponseIsAnInvalidPayload(): void
     {
         self::assertSame([], $this->replying(204, '')->products()->list());

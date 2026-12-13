@@ -101,11 +101,13 @@ class SubscriptionManager extends BaseManager
      * @throws ApiException
      * @throws ClientExceptionInterface
      */
-    public function list(string|null $planId = null, string|null $externalCustomerId = null): array
+    public function list(string|null $planId = null, string|null $externalCustomerId = null, int|null $limit = null, string|null $status = null): array
     {
         $params = array_filter([
             'plan_id' => $planId,
             'external_customer_id' => $externalCustomerId,
+            'limit' => $limit,
+            'status' => $status,
         ], static fn (mixed $value): bool => null !== $value && '' !== trim((string) $value));
 
         $endpoint = Endpoints::SUBSCRIPTION_BASE_PATH;
